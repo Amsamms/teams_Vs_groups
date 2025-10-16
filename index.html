@@ -25,34 +25,40 @@
             padding: 0;
         }
 
-        html, body {
-            height: 100%;
-        }
+html, body {
+    min-height: 100%;
+}
 
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            display: flex;
-            overflow: hidden;
-        }
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
         
         /* --- Main Layout: Sidebar + Content --- */
-        .presentation-container {
-            display: flex;
-            width: 100%;
-            height: 100%;
-        }
+.presentation-container {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    position: relative;
+}
 
-        #sidebar {
-            width: 280px;
-            background-color: var(--primary-color);
-            color: white;
-            padding: 20px;
-            overflow-y: auto;
-            flex-shrink: 0;
-            transition: width 0.3s ease;
-        }
+#sidebar {
+    width: 280px;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 20px;
+    overflow-y: auto;
+    flex-shrink: 0;
+    transition: transform 0.3s ease, width 0.3s ease;
+    position: relative;
+    z-index: 1001;
+    transform: translateX(0);
+    -webkit-overflow-scrolling: touch;
+}
 
         #sidebar h2 {
             text-align: center;
@@ -77,15 +83,111 @@
             white-space: nowrap;
         }
 
-        #sidebar ul li a:hover, #sidebar ul li a.active {
-            background-color: var(--secondary-color);
-        }
+#sidebar ul li a:hover, #sidebar ul li a.active {
+    background-color: var(--secondary-color);
+}
 
-        #main-content {
-            flex-grow: 1;
-            padding: 40px;
-            overflow-y: auto;
-            position: relative;
+.sidebar-toggle {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1100;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.sidebar-toggle:hover {
+    background: var(--secondary-color);
+    transform: translateY(-2px);
+}
+
+.sidebar-toggle-icon {
+    position: relative;
+    width: 20px;
+    height: 2px;
+    background: currentColor;
+    display: inline-block;
+    transition: background 0.3s ease;
+}
+
+.sidebar-toggle-icon::before,
+.sidebar-toggle-icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: currentColor;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-toggle-icon::before {
+    top: -6px;
+}
+
+.sidebar-toggle-icon::after {
+    top: 6px;
+}
+
+body.sidebar-open .sidebar-toggle-icon {
+    background: transparent;
+}
+
+body.sidebar-open .sidebar-toggle-icon::before {
+    transform: translateY(6px) rotate(45deg);
+}
+
+body.sidebar-open .sidebar-toggle-icon::after {
+    transform: translateY(-6px) rotate(-45deg);
+}
+
+.sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 1000;
+}
+
+.sidebar-backdrop.visible {
+    opacity: 1;
+    pointer-events: all;
+}
+
+body.sidebar-open {
+    overflow: hidden;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+#main-content {
+    flex-grow: 1;
+    padding: 40px;
+    overflow-y: auto;
+    position: relative;
             height: 100%;
         }
 
@@ -211,15 +313,39 @@
 
         .image-container {
             text-align: center;
-            margin: 20px 0;
-        }
-        
-        .image-container img {
-            max-width: 100%;
-            height: auto;
+            margin: 30px auto;
+            max-width: min(100%, 760px);
             border-radius: var(--border-radius);
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(135deg, rgba(0, 51, 102, 0.15), rgba(74, 144, 226, 0.2));
             box-shadow: var(--shadow);
-            background-color: #eee; /* Background for placeholder */
+        }
+
+        .image-container.medium {
+            max-width: min(100%, 640px);
+        }
+
+        .image-container.hero-image {
+            max-width: min(100%, 820px);
+        }
+
+        .image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: inherit;
+            background-color: #e3e7ec;
+            filter: blur(8px);
+            opacity: 0;
+            transform: scale(1.03);
+            transition: opacity 0.4s ease, filter 0.4s ease, transform 0.4s ease;
+        }
+
+        .image-container.is-loaded img {
+            opacity: 1;
+            filter: blur(0);
+            transform: scale(1);
         }
 
         /* Accordion for Group Roles */
@@ -257,55 +383,85 @@
 
 
         /* Responsive Design */
-        @media (max-width: 900px) {
-             #sidebar {
-                width: 200px;
+        @media (max-width: 1100px) {
+            #main-content {
+                padding: 32px;
             }
-             h1 { font-size: 2em; }
-             h2 { font-size: 1.7em; }
-             #main-content { padding: 20px; }
+            h1 { font-size: 2.2em; }
+            h2 { font-size: 1.8em; }
         }
 
-        @media (max-width: 768px) {
-            body {
-                flex-direction: column;
-                overflow: auto;
-                height: auto;
+        @media (max-width: 900px) {
+            .sidebar-toggle {
+                display: inline-flex;
             }
             .presentation-container {
-                 flex-direction: column;
-                 height: auto;
+                flex-direction: column;
             }
             #sidebar {
-                width: 100%;
-                height: auto;
-                overflow-y: initial;
-                padding: 10px;
-                order: 1; /* Moves sidebar to bottom on mobile */
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                width: min(80vw, 320px);
+                max-width: 320px;
+                transform: translateX(-100%);
+                padding: 30px 22px;
+                box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            }
+            #sidebar.open {
+                transform: translateX(0);
             }
             #sidebar h2 {
-                display: none;
+                font-size: 1.35em;
+                margin-top: 40px;
             }
             #sidebar ul {
-                display: flex;
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 5px;
+                margin-top: 30px;
             }
             #sidebar ul li a {
-                padding: 8px 10px;
-                font-size: 0.85em;
-                margin-bottom: 0;
+                white-space: normal;
+                font-size: 0.95em;
             }
             #main-content {
-                order: 0;
-                height: auto;
-                padding-bottom: 100px; /* Space for nav buttons */
+                width: 100%;
+                padding: 90px 18px 40px;
+                overflow-y: visible;
+                min-height: 100vh;
+            }
+            .slide {
+                padding-bottom: 60px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.9em; }
+            h2 { font-size: 1.45em; }
+            h3 { font-size: 1.2em; }
+            p { font-size: 0.96em; }
+            #main-content {
+                padding: 90px 16px 36px;
+            }
+            .comparison-table {
+                grid-template-columns: 1fr;
+            }
+            .card {
+                padding: 18px;
+            }
+            .image-container {
+                margin: 24px auto;
             }
         }
     </style>
 </head>
 <body>
+
+    <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-controls="sidebar" aria-expanded="false">
+        <span class="sr-only">Toggle navigation</span>
+        <span class="sidebar-toggle-icon" aria-hidden="true"></span>
+        <span>Menu</span>
+    </button>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
     <div class="presentation-container">
         <!-- SIDEBAR NAVIGATION -->
@@ -333,10 +489,13 @@
             <div class="slide active">
                 <h1>Chapter 10: Understanding Groups and Teams</h1>
                 <p style="text-align: center; font-size: 1.2em;">An Interactive Overview for Organizational Behavior</p>
-                <div class="image-container">
+                <div class="image-container hero-image">
                     <img src="intro.jpg" 
                          alt="A diverse team collaborating around a table." 
-                         style="max-width: 700px;"
+                         loading="eager"
+                         decoding="async"
+                         fetchpriority="high"
+                         sizes="(max-width: 900px) 90vw, 700px"
                          onerror="this.onerror=null;this.src='https://placehold.co/700x400/003366/FFFFFF?text=Collaboration';">
                 </div>
                  <p style="text-align: center;">Welcome! In any organization, work gets done through people collaborating. But what makes a simple gathering of people a high-performing team? Let's explore the fundamental concepts of groups and teams. Use the navigation to explore the topics.</p>
@@ -506,10 +665,12 @@
                 <h2>Dynamics: Group Composition</h2>
                 <p>The makeup of a group—its composition—plays a huge role in its internal dynamics and potential for success. Think of it like the gears of a machine; the different parts need to mesh correctly for it to work.</p>
                 
-                <div class="image-container">
+                <div class="image-container medium">
                     <img src="composition.jpg" 
                          alt="Abstract sketch of interconnected people representing group dynamics" 
-                         style="max-width: 600px;"
+                         loading="lazy"
+                         decoding="async"
+                         sizes="(max-width: 900px) 90vw, 600px"
                          onerror="this.onerror=null;this.src='https://placehold.co/600x350/4A90E2/FFFFFF?text=Group+Dynamics';">
                 </div>
 
@@ -536,10 +697,12 @@
                 <p>In any group, members adopt roles. However, there can be a disconnect between the role assigned, the role perceived, and the role performed.</p>
 
                 <h3>The Gap Between Expectation and Reality</h3>
-                <div class="image-container">
+                <div class="image-container medium">
                     <img src="roles.jpg" 
                          alt="A person pointing at a whiteboard, representing an expected role" 
-                         style="max-width: 600px;"
+                         loading="lazy"
+                         decoding="async"
+                         sizes="(max-width: 900px) 90vw, 600px"
                          onerror="this.onerror=null;this.src='https://placehold.co/600x400/F5A623/000000?text=Understanding+Roles';">
                 </div>
                 <!-- Interactive Accordion -->
@@ -772,6 +935,26 @@
             const slides = document.querySelectorAll('.slide');
             const navLinks = document.querySelectorAll('.nav-link');
             const mainContent = document.getElementById('main-content');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+            const mobileBreakpoint = window.matchMedia('(max-width: 900px)');
+            const responsiveImages = document.querySelectorAll('.image-container img');
+
+            function setSidebarState(forceState) {
+                if (!sidebar) {
+                    return;
+                }
+                const shouldOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
+                sidebar.classList.toggle('open', shouldOpen);
+                document.body.classList.toggle('sidebar-open', shouldOpen);
+                if (sidebarBackdrop) {
+                    sidebarBackdrop.classList.toggle('visible', shouldOpen);
+                }
+                if (sidebarToggle) {
+                    sidebarToggle.setAttribute('aria-expanded', shouldOpen);
+                }
+            }
 
             function showSlide(slideIndex) {
                 // Ensure index is within bounds
@@ -798,17 +981,58 @@
                 }
                 
                 // Scroll to top of content area
-                mainContent.scrollTop = 0;
+                if (mainContent) {
+                    mainContent.scrollTop = 0;
+                }
+                if (window.innerWidth <= 900) {
+                    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+                    if (prefersReducedMotion.matches) {
+                        window.scrollTo(0, 0);
+                    } else {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                }
             }
             
             // Event Listeners for Sidebar navigation
             navLinks.forEach(link => {
                 link.addEventListener('click', (e) => {
                     e.preventDefault();
-                    const slideIndex = parseInt(e.target.getAttribute('data-slide'));
-                    showSlide(slideIndex);
+                    const slideIndex = parseInt(e.currentTarget.getAttribute('data-slide'), 10);
+                    if (!Number.isNaN(slideIndex)) {
+                        showSlide(slideIndex);
+                        if (mobileBreakpoint.matches) {
+                            setSidebarState(false);
+                        }
+                    }
                 });
             });
+
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', () => setSidebarState());
+            }
+
+            if (sidebarBackdrop) {
+                sidebarBackdrop.addEventListener('click', () => setSidebarState(false));
+            }
+
+            document.addEventListener('keyup', (event) => {
+                if (event.key === 'Escape') {
+                    setSidebarState(false);
+                }
+            });
+
+            const handleBreakpointChange = (event) => {
+                if (!event.matches) {
+                    setSidebarState(false);
+                }
+            };
+
+            if (mobileBreakpoint.addEventListener) {
+                mobileBreakpoint.addEventListener('change', handleBreakpointChange);
+            } else if (mobileBreakpoint.addListener) {
+                mobileBreakpoint.addListener(handleBreakpointChange);
+            }
 
             // Event Listeners for Accordions
             const accordionHeaders = document.querySelectorAll('.accordion-header');
@@ -833,8 +1057,23 @@
                 });
             });
 
+            responsiveImages.forEach(img => {
+                const wrapper = img.closest('.image-container');
+                if (!wrapper) {
+                    return;
+                }
+                const markLoaded = () => wrapper.classList.add('is-loaded');
+                if (img.complete && img.naturalWidth !== 0) {
+                    markLoaded();
+                } else {
+                    img.addEventListener('load', markLoaded, { once: true });
+                    img.addEventListener('error', markLoaded, { once: true });
+                }
+            });
+
             // Initialize first slide
             showSlide(0);
+            setSidebarState(false);
         });
     </script>
 </body>
