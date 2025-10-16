@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 10: Groups and Teams - An Interactive Presentation</title>
+    <style>
+        /* --- Basic Setup & Fonts --- */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            --primary-color: #003366; /* Deep Blue */
+            --secondary-color: #4A90E2; /* Bright Blue */
+            --accent-color: #F5A623; /* Orange Accent */
+            --bg-color: #f4f7f9;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --border-radius: 12px;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            overflow: hidden;
+        }
+        
+        /* --- Main Layout: Sidebar + Content --- */
+        .presentation-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        #sidebar {
+            width: 280px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            overflow-y: auto;
+            flex-shrink: 0;
+            transition: width 0.3s ease;
+        }
+
+        #sidebar h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--accent-color);
+            font-size: 1.5em;
+        }
+
+        #sidebar ul {
+            list-style: none;
+        }
+
+        #sidebar ul li a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        #sidebar ul li a:hover, #sidebar ul li a.active {
+            background-color: var(--secondary-color);
+        }
+
+        #main-content {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+            position: relative;
+            height: 100%;
+        }
+
+        /* --- Slide Structure --- */
+        .slide {
+            display: none;
+            animation: fadeIn 0.8s ease-in-out;
+            padding-bottom: 100px; /* Space for nav buttons */
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        h1 { font-size: 2.5em; text-align: center; margin-bottom: 25px;}
+        h2 { font-size: 2em; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; }
+        h3 { font-size: 1.4em; color: var(--secondary-color); margin-top: 30px;}
+
+        p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        
+        .example {
+            background-color: #e3f2fd;
+            border-left: 5px solid var(--secondary-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            font-style: italic;
+        }
+
+        /* --- Interactive & Visual Elements --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            border-top: 5px solid var(--secondary-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .card .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: var(--accent-color);
+        }
+        
+        .card h4 {
+             color: var(--primary-color);
+             margin-bottom: 10px;
+        }
+
+        .comparison-table {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .comparison-column {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .comparison-column h3 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .comparison-column ul {
+            list-style: none;
+        }
+        
+        .comparison-column ul li {
+            padding: 10px 0 10px 30px;
+            position: relative;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        .comparison-column ul li::before {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: bold;
+        }
+        
+        .group-col ul li::before { content: '❌'; color: #E57373; }
+        .team-col ul li::before { content: '✅'; color: #81C784; }
+
+        .image-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            background-color: #eee; /* Background for placeholder */
+        }
+
+        /* Accordion for Group Roles */
+        .accordion-item {
+            background: var(--card-bg);
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        .accordion-header {
+            background: var(--secondary-color);
+            color: white;
+            padding: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .accordion-header::after {
+            content: '+';
+            font-size: 1.5em;
+            transition: transform 0.3s ease;
+        }
+        .accordion-header.active::after {
+            transform: rotate(45deg);
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out, padding 0.5s ease;
+            padding: 0 15px;
+        }
+
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+             #sidebar {
+                width: 200px;
+            }
+             h1 { font-size: 2em; }
+             h2 { font-size: 1.7em; }
+             #main-content { padding: 20px; }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+                overflow: auto;
+                height: auto;
+            }
+            .presentation-container {
+                 flex-direction: column;
+                 height: auto;
+            }
+            #sidebar {
+                width: 100%;
+                height: auto;
+                overflow-y: initial;
+                padding: 10px;
+                order: 1; /* Moves sidebar to bottom on mobile */
+            }
+            #sidebar h2 {
+                display: none;
+            }
+            #sidebar ul {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 5px;
+            }
+            #sidebar ul li a {
+                padding: 8px 10px;
+                font-size: 0.85em;
+                margin-bottom: 0;
+            }
+            #main-content {
+                order: 0;
+                height: auto;
+                padding-bottom: 100px; /* Space for nav buttons */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="presentation-container">
+        <!-- SIDEBAR NAVIGATION -->
+        <nav id="sidebar">
+            <h2>Topics 📖</h2>
+            <ul>
+                <li><a href="#" class="nav-link active" data-slide="0">Introduction</a></li>
+                <li><a href="#" class="nav-link" data-slide="1">Groups vs. Teams</a></li>
+                <li><a href="#" class="nav-link" data-slide="2">Types of Groups</a></li>
+                <li><a href="#" class="nav-link" data-slide="3">Why We Form Groups</a></li>
+                <li><a href="#" class="nav-link" data-slide="4">Stages of Development</a></li>
+                <li><a href="#" class="nav-link" data-slide="5">Dynamics: Composition</a></li>
+                <li><a href="#" class="nav-link" data-slide="6">Dynamics: Roles</a></li>
+                <li><a href="#" class="nav-link" data-slide="7">Dynamics: Group Norms</a></li>
+                <li><a href="#" class="nav-link" data-slide="8">Leadership & Cohesion</a></li>
+                <li><a href="#" class="nav-link" data-slide="9">The Peril of Groupthink</a></li>
+                <li><a href="#" class="nav-link" data-slide="10">Exploring Team Types</a></li>
+                <li><a href="#" class="nav-link" data-slide="11">Keys to Effectiveness</a></li>
+            </ul>
+        </nav>
+
+        <!-- MAIN CONTENT AREA FOR SLIDES -->
+        <main id="main-content">
+            <!-- Slide 0: Title Slide -->
+            <div class="slide active">
+                <h1>Chapter 10: Understanding Groups and Teams</h1>
+                <p style="text-align: center; font-size: 1.2em;">An Interactive Overview for Organizational Behavior</p>
+                <div class="image-container">
+                    <img src="intro.jpg" 
+                         alt="A diverse team collaborating around a table." 
+                         style="max-width: 700px;"
+                         onerror="this.onerror=null;this.src='https://placehold.co/700x400/003366/FFFFFF?text=Collaboration';">
+                </div>
+                 <p style="text-align: center;">Welcome! In any organization, work gets done through people collaborating. But what makes a simple gathering of people a high-performing team? Let's explore the fundamental concepts of groups and teams. Use the navigation to explore the topics.</p>
+            </div>
+
+            <!-- Slide 1: Groups vs. Teams -->
+            <div class="slide">
+                <h2>Groups vs. Teams: What's the Difference?</h2>
+                <p>While we often use the words interchangeably, they represent different levels of collaboration and commitment. Before we dive into the differences, let's acknowledge what they both share.</p>
+
+                <h3>Shared Foundations: What Groups & Teams Have in Common</h3>
+                <div class="grid-container" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                    <div class="card">
+                        <div class="icon">👥</div>
+                        <h4>Interaction</h4>
+                        <p>Both are formed when two or more individuals interact.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">🏗️</div>
+                        <h4>Structure</h4>
+                        <p>Both provide a structure for work and member interaction.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">🎭</div>
+                        <h4>Roles</h4>
+                        <p>Members can perform a variety of technical, leadership, and problem-solving roles.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">🎯</div>
+                        <h4>Common Goal</h4>
+                        <p>Members of both share one or more common goals.</p>
+                    </div>
+                </div>
+
+                <h3>The Key Distinctions</h3>
+                <div class="comparison-table">
+                    <div class="comparison-column group-col">
+                        <h3>🏢 Formal Work Group</h3>
+                        <ul>
+                            <li><strong>Goal:</strong> Work on common goals, but with individual focus.</li>
+                            <li><strong>Accountability:</strong> Accountable to a single manager.</li>
+                            <li><strong>Skills:</strong> Often random or similar.</li>
+                            <li><strong>Performance:</strong> The sum of individual efforts (1+1+1=3).</li>
+                            <li><strong>Success:</strong> Defined by the leader.</li>
+                        </ul>
+                        <div class="example"><strong>Example:</strong> A department of accountants. They all report to the same manager and work on similar tasks, but their individual performance is what's measured.</div>
+                    </div>
+                    <div class="comparison-column team-col">
+                        <h3>🚀 High-Performing Team</h3>
+                        <ul>
+                            <li><strong>Goal:</strong> Total commitment to a shared, common goal.</li>
+                            <li><strong>Accountability:</strong> Accountable to each other.</li>
+                            <li><strong>Skills:</strong> Complementary; each person brings a unique skill.</li>
+                            <li><strong>Performance:</strong> Synergistic! Greater than the sum of parts (1+1+1=5).</li>
+                            <li><strong>Success:</strong> Defined by the team members.</li>
+                        </ul>
+                         <div class="example"><strong>Example:</strong> A Formula 1 pit crew. Their success is impossible without perfect, interdependent coordination. They are mutually accountable for the result.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 2: Types of Groups -->
+            <div class="slide">
+                <h2>Types of Groups: Formal & Informal</h2>
+                <p>Organizations have a formal structure, but informal social networks are just as important. Groups can be categorized based on how they are formed.</p>
+                <h3>Formal Groups (Created by Management)</h3>
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="icon">📈</div>
+                        <h4>Command Group</h4>
+                        <p>Subordinates who report to one manager. This is defined by the company's organizational chart.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">🎯</div>
+                        <h4>Task Group</h4>
+                        <p>Individuals working together to complete a specific project or task. Can be temporary, like a committee planning the annual company event.</p>
+                    </div>
+                </div>
+                <h3>Informal Groups (Formed by Individuals)</h3>
+                 <div class="grid-container">
+                    <div class="card">
+                        <div class="icon">💡</div>
+                        <h4>Interest Group</h4>
+                        <p>Forms around a special topic of interest, like a group pushing for better recycling programs at work. Disbands when the goal is met.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">🤝</div>
+                        <h4>Friendship Group</h4>
+                        <p>Established because of common characteristics and social bonds, like colleagues who go for lunch every Friday or play on a company sports team.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Why We Form Groups -->
+            <div class="slide">
+                <h2>Why Do People Form Groups?</h2>
+                <p>It's human nature! We are drawn to groups for a variety of fundamental reasons that fulfill our personal and professional needs.</p>
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="icon">❤️</div>
+                        <h4>Social Needs</h4>
+                        <p>The need for connection, interaction, and belonging.</p>
+                    </div>
+                     <div class="card">
+                        <div class="icon">🛡️</div>
+                        <h4>Security Needs</h4>
+                        <p>Strength in numbers. Groups provide support and reduce insecurity.</p>
+                    </div>
+                     <div class="card">
+                        <div class="icon">🏆</div>
+                        <h4>Esteem Needs</h4>
+                        <p>Being part of a respected group can boost one's own status and self-esteem.</p>
+                    </div>
+                     <div class="card">
+                        <div class="icon">📍</div>
+                        <h4>Proximity & Attraction</h4>
+                        <p>We often form groups with people we are physically close to or share interests with.</p>
+                    </div>
+                     <div class="card">
+                        <div class="icon">🏁</div>
+                        <h4>Group Goals</h4>
+                        <p>Some goals are too big to achieve alone, requiring a collective effort.</p>
+                    </div>
+                     <div class="card">
+                        <div class="icon">💰</div>
+                        <h4>Economic Benefits</h4>
+                        <p>Working together can lead to financial gains, like a startup founding team.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 4: Stages of Group Development -->
+            <div class="slide">
+                <h2>The 5 Stages of Group Development</h2>
+                <p>Groups don't become high-performing overnight. They go through a predictable, often turbulent, series of stages. This model, developed by Bruce Tuckman, is a classic framework.</p>
+                 <div class="grid-container" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: stretch;">
+                    <div class="card">
+                        <div class="icon">🤔</div>
+                        <h4>1. Forming</h4>
+                        <p>The "get-to-know-you" stage. The situation is uncertain, and members are polite and tentative as they figure things out.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">⚡️</div>
+                        <h4>2. Storming</h4>
+                        <p>The conflict stage. Frustration is high as personalities clash and ideas are debated. This phase is necessary for growth.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">🤝</div>
+                        <h4>3. Norming</h4>
+                        <p>The group resolves conflicts, establishes norms, and develops a shared vision. Cohesion begins to build.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">🚀</div>
+                        <h4>4. Performing</h4>
+                        <p>The group is now a well-oiled machine. The focus is on achieving goals. Roles are clear and results are the priority.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">👋</div>
+                        <h4>5. Adjourning</h4>
+                        <p>For temporary groups, this is the final stage where the project ends and the team disbands in an orderly way.</p>
+                    </div>
+                 </div>
+            </div>
+
+            <!-- Slide 5: Group Composition -->
+            <div class="slide">
+                <h2>Dynamics: Group Composition</h2>
+                <p>The makeup of a group—its composition—plays a huge role in its internal dynamics and potential for success. Think of it like the gears of a machine; the different parts need to mesh correctly for it to work.</p>
+                
+                <div class="image-container">
+                    <img src="composition.jpg" 
+                         alt="Abstract sketch of interconnected people representing group dynamics" 
+                         style="max-width: 600px;"
+                         onerror="this.onerror=null;this.src='https://placehold.co/600x350/4A90E2/FFFFFF?text=Group+Dynamics';">
+                </div>
+
+                <p>We can think about composition on a spectrum from homogeneous to heterogeneous.</p>
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="icon">🧩🧩</div>
+                        <h4>Homogeneous Groups</h4>
+                        <p>Members share many similar characteristics (e.g., age, experience, background, technical skills). This often leads to high cohesion very quickly.</p>
+                        <div class="example"><strong>Pro:</strong> Members get along easily and understand each other. <br><strong>Con:</strong> Can lead to a lack of diverse ideas and a higher risk of Groupthink.</div>
+                    </div>
+                    <div class="card">
+                        <div class="icon">🧩🖼️</div>
+                        <h4>Heterogeneous Groups</h4>
+                        <p>Members have few similar characteristics and bring a wide variety of knowledge, experiences, and perspectives to the table.</p>
+                        <div class="example"><strong>Pro:</strong> Richer variety of knowledge can lead to better problem-solving and innovation.<br><strong>Con:</strong> Can take longer to build cohesion and may experience more initial conflict.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Group Dynamics: Roles -->
+            <div class="slide">
+                <h2>Group Dynamics: Member Roles</h2>
+                <p>In any group, members adopt roles. However, there can be a disconnect between the role assigned, the role perceived, and the role performed.</p>
+
+                <h3>The Gap Between Expectation and Reality</h3>
+                <div class="image-container">
+                    <img src="roles.jpg" 
+                         alt="A person pointing at a whiteboard, representing an expected role" 
+                         style="max-width: 600px;"
+                         onerror="this.onerror=null;this.src='https://placehold.co/600x400/F5A623/000000?text=Understanding+Roles';">
+                </div>
+                <!-- Interactive Accordion -->
+                <div class="accordion-container">
+                    <div class="accordion-item">
+                        <div class="accordion-header">1. Expected Role</div>
+                        <div class="accordion-content">
+                            <p>This is the set of behaviors others expect from you in your position. It's defined by your job description and by your manager's expectations.</p>
+                            <div class="example"><strong>Example:</strong> A project manager is *expected* to create timelines, manage budgets, and report progress to senior leadership.</div>
+                        </div>
+                    </div>
+                     <div class="accordion-item">
+                        <div class="accordion-header">2. Perceived Role</div>
+                        <div class="accordion-content">
+                            <p>This is what you *believe* you should be doing in your position, based on your own experience and values.</p>
+                             <div class="example"><strong>Example:</strong> The same project manager *perceives* her role as not just managing tasks, but also mentoring junior team members.</div>
+                        </div>
+                    </div>
+                     <div class="accordion-item">
+                        <div class="accordion-header">3. Enacted Role</div>
+                        <div class="accordion-content">
+                            <p>This is the set of behaviors you *actually* carry out. It's the reality of your actions.</p>
+                            <div class="example"><strong>Example:</strong> Due to a tight deadline, the project manager *enacts* her role by focusing solely on tracking tasks and pushing for deadlines, neglecting the mentoring aspect.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: NEW SLIDE for Group Norms -->
+            <div class="slide">
+                <h2>Dynamics: Group Norms</h2>
+                <p>Norms are the unwritten rules or shared standards of behavior in a group. They define what is acceptable and unacceptable, and they are powerful in regulating how members act.</p>
+                <div class="grid-container" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+                    <div class="card">
+                        <div class="icon">⭐</div>
+                        <h4>Significance</h4>
+                        <p>Norms only form around things that are significant to the group's identity, goals, or survival.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">🗣️</div>
+                        <h4>Communication</h4>
+                        <p>They can be communicated verbally ("Around here, we always double-check our work") or non-verbally (noticing no one ever challenges the boss in a meeting).</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">👍</div>
+                        <h4>Acceptance</h4>
+                        <p>Not all members accept norms to the same degree. There's often a range of acceptable behavior.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">🚦</div>
+                        <h4>Regulation</h4>
+                        <p>Their primary function is to regulate member behavior, ensuring predictability and order within the group.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">👥</div>
+                        <h4>Application</h4>
+                        <p>Some norms apply to every single member, while others might only apply to specific individuals or roles within the group.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 8: Leadership & Cohesion -->
+            <div class="slide">
+                <h2>Group Leadership & Cohesion</h2>
+                <p>Two more critical elements of group dynamics are leadership and cohesion. They determine the group's direction and its ability to stick together, especially through challenges.</p>
+
+                <h3>Who's in Charge? Formal vs. Informal Leaders</h3>
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="icon">👔</div>
+                        <h4>Formal Leader</h4>
+                        <p>Appointed by management. They have formal authority and can use rewards or punishments to influence behavior. In self-managed teams, this role may not exist.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">⭐</div>
+                        <h4>Informal Leader</h4>
+                        <p>Emerges naturally from the group. This person is respected, has high status, and influences others through their expertise or personality, not formal power.</p>
+                    </div>
+                </div>
+                
+                <h3>Cohesion: The "Glue" of the Group</h3>
+                <p>Cohesion is the force that binds members to a group. Highly cohesive groups are powerful. When cohesion is high, conformity to group norms increases. This can be great if norms are positive (e.g., high quality work) or destructive if norms are negative (e.g., cutting corners).</p>
+                 <div class="grid-container">
+                     <div class="card">
+                        <div class="icon">🤝</div>
+                        <h4>Source: Shared Goals</h4>
+                        <p>The goals of the group and its members are compatible.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">🌟</div>
+                        <h4>Source: Charismatic Leader</h4>
+                        <p>A strong, inspiring leader can be a powerful source of attraction.</p>
+                    </div>
+                     <div class="card">
+                        <div class="icon">🏅</div>
+                        <h4>Source: Reputation for Success</h4>
+                        <p>People want to be part of a winning team.</p>
+                    </div>
+                     <div class="card">
+                        <div class="icon">💬</div>
+                        <h4>Source: Supportive Environment</h4>
+                        <p>Members feel heard, and they actively support one another.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: The Peril of Groupthink -->
+            <div class="slide">
+                 <h2>The Dark Side of Cohesion: Groupthink ⚠️</h2>
+                <p>When a group is too cohesive and conformity pressure is too high, it can lead to a dangerous phenomenon called <strong>Groupthink</strong>. This is when the desire for harmony and unanimity overrides a realistic appraisal of alternatives.</p>
+                <div class="example">A classic business example is Kodak's failure to embrace digital photography. Its highly successful film division was so cohesive and insular that it dismissed the digital threat, leading to the company's downfall.</div>
+
+                <h3>Watch Out for These Warning Signs:</h3>
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="icon">😎</div>
+                        <h4>Illusion of Invulnerability</h4>
+                        <p>An excessive optimism that encourages taking extreme risks.</p>
+                    </div>
+                     <div class="card">
+                        <div class="icon">⚖️</div>
+                        <h4>Tendency to Moralize</h4>
+                        <p>Believing in the inherent morality of the group, causing them to ignore ethical consequences.</p>
+                    </div>
+                     <div class="card">
+                        <div class="icon">🤫</div>
+                        <h4>Pressure to Conform</h4>
+                        <p>Members feel pressured not to express arguments against any of the group's views.</p>
+                    </div>
+                     <div class="card">
+                        <div class="icon">🙌</div>
+                        <h4>Feeling of Unanimity</h4>
+                        <p>Silence is viewed as agreement. Everyone assumes consensus without checking.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 10: Exploring Team Types -->
+            <div class="slide">
+                 <h2>Let's Talk Teams: Specialized Units of Performance</h2>
+                 <p>Now that we understand groups, let's focus on teams—the mature, interdependent units that organizations rely on for innovation and results. There are many kinds of teams, each suited for a different purpose.</p>
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="icon">🤔</div>
+                        <h4>Problem-Solving Teams</h4>
+                        <p>Formed to tackle a specific problem. A quality circle on a manufacturing floor is a perfect example.</p>
+                    </div>
+                     <div class="card">
+                        <div class="icon">🔄</div>
+                        <h4>Cross-Functional Teams</h4>
+                        <p>Brings together members from different departments (e.g., marketing, engineering, finance) to work on a project.</p>
+                    </div>
+                     <div class="card">
+                        <div class="icon">🌍</div>
+                        <h4>Virtual Teams</h4>
+                        <p>Geographically separated members connected by technology. Requires high levels of trust and clear communication protocols.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">🔬</div>
+                        <h4>R&D Teams</h4>
+                        <p>Focused on creating new products and services. Often the innovation engine of a company.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">💪</div>
+                        <h4>Self-Managed Teams</h4>
+                        <p>Small groups empowered to perform activities with minimal outside direction. They handle their own scheduling, assignments, and problem-solving.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 11: Team Effectiveness -->
+            <div class="slide">
+                <h2>The Recipe for Team Effectiveness</h2>
+                <p>What separates a struggling group from a superstar team? It's not luck. It's a combination of crucial ingredients that build a supportive ecosystem for success. When these four elements overlap, you achieve true effectiveness.</p>
+                <div class="image-container">
+                     <!-- SVG Diagram replacing the img tag -->
+                     <svg viewBox="0 0 300 200" style="max-width: 500px; width: 100%;" aria-labelledby="effectivenessTitle">
+                        <title id="effectivenessTitle">A Venn diagram showing how Training, Empowerment, Communications, and Rewards overlap to create Team Effectiveness.</title>
+                        <style>
+                            .label { font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 600; text-anchor: middle; }
+                            .effectiveness-label { font-size: 14px; font-weight: bold; }
+                        </style>
+                        
+                        <!-- Circles with transparency -->
+                        <circle cx="120" cy="80" r="40" fill="#a092b7" opacity="0.7"/>
+                        <circle cx="180" cy="80" r="40" fill="#e07b91" opacity="0.7"/>
+                        <circle cx="100" cy="120" r="40" fill="#f5d470" opacity="0.7"/>
+                        <circle cx="200" cy="120" r="40" fill="#7fc3b0" opacity="0.7"/>
+                        
+                        <!-- Center circle for Effectiveness -->
+                        <circle cx="150" cy="100" r="25" fill="#c47a69" opacity="0.85"/>
+                        
+                        <!-- Labels -->
+                        <text x="150" y="104" class="label effectiveness-label" fill="white">Effectiveness</text>
+                        <text x="80" y="50" class="label" fill="#333">Training</text>
+                        <text x="220" y="50" class="label" fill="#333">Empowerment</text>
+                        <text x="60" y="160" class="label" fill="#333">Communications</text>
+                        <text x="240" y="160" class="label" fill="#333">Rewards</text>
+                    </svg>
+                </div>
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="icon">🎓</div>
+                        <h4>Training</h4>
+                        <p>Members need individual task skills, interpersonal skills, and training on how to function as a cohesive team.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">💡</div>
+                        <h4>Empowerment</h4>
+                        <p>Teams need the authority to make decisions. A lack of empowerment suggests a lack of trust from management.</p>
+                    </div>
+                     <div class="card">
+                        <div class="icon">💬</div>
+                        <h4>Communications</h4>
+                        <p>Open access to information is key. Teams often fail when management is unwilling to share information freely.</p>
+                    </div>
+                      <div class="card">
+                        <div class="icon">🏆</div>
+                        <h4>Rewards</h4>
+                        <p>Reward systems must recognize team performance, not just individual contributions. Group incentives or profit-sharing can be effective.</p>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const slides = document.querySelectorAll('.slide');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mainContent = document.getElementById('main-content');
+
+            function showSlide(slideIndex) {
+                // Ensure index is within bounds
+                if (slideIndex < 0 || slideIndex >= slides.length) {
+                    return;
+                }
+                
+                // Hide all slides
+                slides.forEach(slide => {
+                    slide.classList.remove('active');
+                });
+
+                // Remove active class from all nav links
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                });
+
+                // Show the target slide and activate the corresponding nav link
+                if (slides[slideIndex]) {
+                    slides[slideIndex].classList.add('active');
+                }
+                if (navLinks[slideIndex]) {
+                    navLinks[slideIndex].classList.add('active');
+                }
+                
+                // Scroll to top of content area
+                mainContent.scrollTop = 0;
+            }
+            
+            // Event Listeners for Sidebar navigation
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const slideIndex = parseInt(e.target.getAttribute('data-slide'));
+                    showSlide(slideIndex);
+                });
+            });
+
+            // Event Listeners for Accordions
+            const accordionHeaders = document.querySelectorAll('.accordion-header');
+            accordionHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const content = header.nextElementSibling;
+                    const isActive = header.classList.contains('active');
+
+                    // Close all accordions first
+                    accordionHeaders.forEach(h => {
+                        h.classList.remove('active');
+                        h.nextElementSibling.style.maxHeight = null;
+                        h.nextElementSibling.style.padding = "0 15px";
+                    });
+
+                    // If the clicked one wasn't active, open it
+                    if (!isActive) {
+                        header.classList.add('active');
+                        content.style.padding = "15px";
+                        content.style.maxHeight = content.scrollHeight + "px";
+                    }
+                });
+            });
+
+            // Initialize first slide
+            showSlide(0);
+        });
+    </script>
+</body>
+</html>
+
+
+
+
